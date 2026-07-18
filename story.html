@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lease on Life — Story Mode</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,700;1,6..72,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+
+<!-- ============ TITLE SCREEN ============ -->
+<section id="title-screen" class="overlay show">
+  <a href="index.html" class="home-link">← Lease on Life</a>
+  <div class="title-card">
+    <p class="kicker">Story Mode — an open-world housing odyssey</p>
+    <h1>Lease <em>on</em> Life</h1>
+    <p class="subtitle">Two chapters. One town. Every door has a price.</p>
+    <p class="blurb">Walk a campus and its town as a sophomore, then return as a graduate hunting a first apartment. Twelve encounters, one design competition, and a journal that becomes your own housing field guide. Your choices move three meters — <strong>money</strong>, <strong>stress</strong>, and <strong>community</strong> — and none of them can all stay green.</p>
+    <div class="title-actions">
+      <button id="btn-start" class="btn primary">Begin Chapter 1 · Sophomore Year</button>
+      <button id="btn-continue" class="btn ghost hidden">Continue saved game</button>
+    </div>
+    <div class="how-to">
+      <span><b>W A S D</b> / arrows — walk</span>
+      <span><b>drag</b> — look around</span>
+      <span><b>E</b> or click beacon — interact</span>
+      <span><b>J</b> — journal</span>
+    </div>
+    <p class="credit">Built for classroom use · no accounts, autosaves in your browser · export your journal any time</p>
+  </div>
+</section>
+
+<!-- ============ GAME ============ -->
+<main id="game" class="hidden">
+  <canvas id="world-canvas"></canvas>
+
+  <!-- HUD top -->
+  <header id="hud-top">
+    <a class="brand" href="index.html" title="Back to modes">Lease <em>on</em> Life</a>
+    <div id="chapter-chip" class="chip">Ch. 1 — Sophomore Year</div>
+    <div class="meters">
+      <div class="meter" title="Savings — every housing choice moves it">
+        <label>Money</label><span id="m-money">$6,000</span>
+        <div class="bar"><i id="bar-money" style="width:50%"></i></div>
+      </div>
+      <div class="meter" title="Stress — the cost that isn't in dollars">
+        <label>Stress</label><span id="m-stress">20</span>
+        <div class="bar warn"><i id="bar-stress" style="width:20%"></i></div>
+      </div>
+      <div class="meter" title="Community — belonging, roots, people who know your name">
+        <label>Community</label><span id="m-community">30</span>
+        <div class="bar good"><i id="bar-community" style="width:30%"></i></div>
+      </div>
+    </div>
+    <div class="hud-right">
+      <button id="btn-insights" class="chip btn-chip">🃏 Insights <b id="insight-count">0</b></button>
+      <button id="btn-journal" class="chip btn-chip">📓 Journal</button>
+      <button id="btn-map" class="chip btn-chip">🗺 Map</button>
+    </div>
+  </header>
+
+  <!-- objective + interact hint -->
+  <div id="objective"><b>Objective</b><span id="objective-text">Find the Housing Office on campus (follow the beacons).</span></div>
+  <div id="interact-hint" class="hidden">Press <b>E</b> to enter</div>
+  <div id="toast" class="hidden"></div>
+
+  <!-- ============ ENCOUNTER PANEL ============ -->
+  <section id="encounter" class="overlay hidden">
+    <article class="panel">
+      <p class="place" id="enc-place"></p>
+      <h2 id="enc-title"></h2>
+      <p class="intro" id="enc-intro"></p>
+      <p class="prompt" id="enc-prompt"></p>
+      <div id="enc-choices"></div>
+      <div id="enc-outcome" class="hidden">
+        <p id="enc-outcome-text"></p>
+        <div id="enc-effects"></div>
+        <div id="enc-insight" class="hidden"></div>
+        <label class="mini-reflect"><span id="enc-reflect-q"></span>
+          <textarea id="enc-reflect" rows="3" placeholder="A sentence or two — this goes in your journal."></textarea>
+        </label>
+        <button id="enc-done" class="btn primary">Return to the world</button>
+      </div>
+    </article>
+  </section>
+
+  <!-- ============ BUILD MODE ============ -->
+  <section id="build-ui" class="hidden">
+    <div id="build-head">
+      <div>
+        <p class="place">Design Competition — The Corner Lot</p>
+        <h2>Propose what belongs here</h2>
+      </div>
+      <div class="build-budget">
+        <label>Budget</label>
+        <div class="bar big"><i id="build-bar" style="width:0%"></i></div>
+        <span id="build-budget-text">$0.0M of $12.0M</span>
+      </div>
+      <div id="build-goals"></div>
+      <button id="build-finish" class="btn primary">Submit proposal</button>
+    </div>
+    <div id="build-strip-wrap">
+      <input id="build-search" placeholder="Search 253 assets — try 'apartment', 'park', 'cafe'…">
+      <div id="build-strip"></div>
+      <div id="build-tools">
+        <span id="build-selected">Click a placed piece to select it</span>
+        <button data-t="rotate-left">⟲</button><button data-t="rotate-right">⟳</button>
+        <button data-t="left">←</button><button data-t="right">→</button><button data-t="forward">↑</button><button data-t="back">↓</button>
+        <button data-t="duplicate">⧉</button><button data-t="delete" class="danger">✕</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ JOURNAL ============ -->
+  <section id="journal" class="overlay hidden">
+    <article class="panel wide">
+      <button class="close" data-close="journal">✕</button>
+      <p class="place">Your field guide to housing</p>
+      <h2>Journal</h2>
+      <div id="journal-entries"></div>
+      <div class="panel-actions">
+        <button id="btn-export" class="btn primary">Export journal (HTML)</button>
+        <button id="btn-print" class="btn ghost">Print / PDF</button>
+      </div>
+    </article>
+  </section>
+
+  <!-- ============ INSIGHTS ============ -->
+  <section id="insights" class="overlay hidden">
+    <article class="panel wide">
+      <button class="close" data-close="insights">✕</button>
+      <p class="place">Concepts you can take anywhere</p>
+      <h2>Insight cards</h2>
+      <div id="insight-grid"></div>
+    </article>
+  </section>
+
+  <!-- ============ MAP ============ -->
+  <section id="map" class="overlay hidden">
+    <article class="panel">
+      <button class="close" data-close="map">✕</button>
+      <p class="place">The town of Maple Falls</p>
+      <h2>Map</h2>
+      <canvas id="map-canvas" width="640" height="480"></canvas>
+      <p class="map-legend"><i class="dot todo"></i> unvisited &nbsp; <i class="dot done"></i> completed &nbsp; <i class="dot you"></i> you</p>
+    </article>
+  </section>
+
+  <!-- ============ CHAPTER BREAK / FINALE ============ -->
+  <section id="chapter-break" class="overlay hidden">
+    <article class="panel">
+      <p class="place" id="break-kicker"></p>
+      <h2 id="break-title"></h2>
+      <div id="break-body"></div>
+      <div id="break-reflections"></div>
+      <button id="break-continue" class="btn primary"></button>
+    </article>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+<script src="js/manifest.js"></script>
+<script src="js/data.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

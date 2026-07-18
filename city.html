@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lease on Life — City Mode · Maple Falls</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,700;1,6..72,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/city.css">
+</head>
+<body>
+
+<!-- ============ SCENARIO SELECT ============ -->
+<section id="scenario-screen" class="overlay show">
+  <a href="index.html" class="home-link">← Lease on Life</a>
+  <div class="scenario-card">
+    <p class="kicker">City Mode</p>
+    <h1>Maple Falls<br><em>The Ten-Year Plan</em></h1>
+    <p class="blurb">You are the new planning director of a college town. The university will grow every fall whether you are ready or not. Zone housing, lay roads, plant parks, balance the budget — and keep the people who already live here from being priced out of their own streets.</p>
+    <div id="scenario-list"></div>
+    <button id="btn-city-continue" class="btn ghost hidden">Continue saved city</button>
+    <p class="controls-hint"><b>click</b> place · <b>drag</b> orbit · <b>shift-drag / WASD</b> pan · <b>scroll</b> zoom · <b>R</b> rotate piece · <b>X</b> bulldoze · <b>space</b> pause</p>
+  </div>
+</section>
+
+<!-- ============ GAME ============ -->
+<main id="city-game" class="hidden">
+  <canvas id="city-canvas"></canvas>
+
+  <!-- top metric bar -->
+  <header id="city-top">
+    <a class="brand" href="index.html">Lease <em>on</em> Life</a>
+    <div class="stat" title="City treasury. Buildings cost money; occupied homes and jobs pay taxes each year.">
+      <label>Treasury</label><b id="s-money">$20.0M</b>
+    </div>
+    <div class="stat" title="People housed in town vs. total home capacity.">
+      <label>Residents</label><b id="s-pop">0 / 0</b>
+    </div>
+    <div class="stat" title="Students enrolled vs. campus + dorm beds. Overflow students rent in town.">
+      <label>Students</label><b id="s-students">3,000</b>
+    </div>
+    <div class="stat" title="Average monthly rent for a one-bedroom equivalent.">
+      <label>Rent</label><b id="s-rent">$900</b>
+    </div>
+    <div class="stat warn" title="Share of renter households spending over 30% of income on housing.">
+      <label>Cost-burdened</label><b id="s-burden">0%</b>
+    </div>
+    <div class="stat" title="Empty homes. Healthy is 5–8%. Near zero, rents spike; too high, budgets sag.">
+      <label>Vacancy</label><b id="s-vacancy">—</b>
+    </div>
+    <div class="stat warn" title="Town–gown tension from student demand spilling into family neighborhoods.">
+      <label>Tension</label><b id="s-tension">0</b>
+    </div>
+    <div class="stat good" title="Parks, civic space, and gathering places per resident.">
+      <label>Livability</label><b id="s-livability">0</b>
+    </div>
+  </header>
+
+  <!-- left: build palette -->
+  <aside id="palette">
+    <div id="palette-tabs"></div>
+    <div id="palette-items"></div>
+    <div class="pal-foot">
+      <button id="tool-bulldoze" class="tool">✕ Bulldoze <span>X</span></button>
+      <button id="tool-inspect" class="tool">? Inspect</button>
+    </div>
+  </aside>
+
+  <!-- right: advisor -->
+  <aside id="advisor" class="hidden">
+    <button class="close" id="advisor-close">✕</button>
+    <p class="adv-kicker" id="adv-kicker">City advisor</p>
+    <h3 id="adv-title"></h3>
+    <div id="adv-body"></div>
+    <div id="adv-actions"></div>
+  </aside>
+  <button id="advisor-badge" class="hidden">📋 <span id="adv-badge-count">1</span></button>
+
+  <!-- bottom: time + info -->
+  <footer id="city-bottom">
+    <div class="time-box">
+      <b id="s-date">Aug · Year 1</b>
+      <div class="time-btns">
+        <button id="t-pause" title="Pause (space)">⏸</button>
+        <button id="t-play" class="active" title="Normal speed">▶</button>
+        <button id="t-fast" title="Fast">⏩</button>
+      </div>
+      <div class="year-track"><i id="year-fill"></i></div>
+    </div>
+    <div id="hover-info">Select something to build, then click a tile. Buildings need a road connection to work.</div>
+    <div class="bottom-btns">
+      <button id="btn-goals" class="chip-btn">🎯 Goals</button>
+      <button id="btn-ledger" class="chip-btn">📈 Trends</button>
+      <button id="btn-notes" class="chip-btn">📓 Notebook</button>
+    </div>
+  </footer>
+
+  <!-- goals / trends / notebook panels -->
+  <section id="panel-goals" class="overlay hidden"><article class="panel">
+    <button class="close" data-close="panel-goals">✕</button>
+    <p class="place" id="goals-scenario"></p><h2>Goals — Year 10 review</h2>
+    <div id="goals-list"></div>
+  </article></section>
+
+  <section id="panel-ledger" class="overlay hidden"><article class="panel wide">
+    <button class="close" data-close="panel-ledger">✕</button>
+    <p class="place">Ten-year trends</p><h2>City trends</h2>
+    <canvas id="trend-canvas" width="860" height="420"></canvas>
+    <p class="trend-note">Rent (red), cost-burden % (orange), residents (teal), tension (purple). Vertical marks are Septembers — enrollment arrives every fall.</p>
+  </article></section>
+
+  <section id="panel-notes" class="overlay hidden"><article class="panel wide">
+    <button class="close" data-close="panel-notes">✕</button>
+    <p class="place">Planning notebook</p><h2>Notebook</h2>
+    <p class="place" style="color:var(--ink-soft);text-transform:none;letter-spacing:0">Advisor briefings you have answered, plus your notes. Everything exports with the final report.</p>
+    <div id="notes-list"></div>
+    <div class="panel-actions"><button id="btn-export-now" class="btn ghost">Export report so far</button></div>
+  </article></section>
+
+  <!-- final report -->
+  <section id="panel-report" class="overlay hidden"><article class="panel wide">
+    <p class="place">Year 10 — the review board convenes</p>
+    <h2 id="report-title">The Ten-Year Review</h2>
+    <div id="report-body"></div>
+    <div id="report-reflect"></div>
+    <div class="panel-actions">
+      <button id="btn-export-report" class="btn primary">Export full report (HTML)</button>
+      <button id="btn-keep-playing" class="btn ghost">Keep building (sandbox)</button>
+      <a class="btn ghost" href="index.html">Back to menu</a>
+    </div>
+  </article></section>
+
+  <div id="toast" class="hidden"></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+<script src="js/manifest.js"></script>
+<script src="js/city.js"></script>
+</body>
+</html>

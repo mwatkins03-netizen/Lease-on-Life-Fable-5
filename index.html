@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lease on Life — a housing odyssey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,700;1,6..72,400;1,6..72,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f6f0e2;--ink:#0e2228;--ink2:#14343b;--red:#c9402f;--gold:#c99743;--teal:#0b6e66;
+  --serif:"Newsreader",Georgia,serif;--sans:"Inter",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--sans);background:var(--ink);color:var(--paper);min-height:100vh}
+a{color:inherit}
+
+/* ---- video hero ---- */
+.hero{position:relative;min-height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.92) contrast(1.02)}
+.hero .scrim{position:absolute;inset:0;background:
+  linear-gradient(rgba(14,34,40,.72) 0%, rgba(14,34,40,.25) 34%, rgba(14,34,40,.30) 58%, rgba(10,25,30,.93) 100%)}
+.hero .grain{position:absolute;inset:0;opacity:.10;pointer-events:none;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E")}
+.hero-inner{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;text-align:center;padding:64px 22px 30px}
+.kicker{font-size:.74rem;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:16px}
+h1{font-family:var(--serif);font-weight:700;font-size:clamp(3.4rem,10vw,6.4rem);line-height:.92;
+  text-shadow:0 4px 40px rgba(10,25,30,.65)}
+h1 em{font-style:italic;font-weight:400;color:var(--gold)}
+.subtitle{font-family:var(--serif);font-style:italic;font-size:clamp(1.05rem,2.4vw,1.4rem);color:#e6ded0;
+  margin:18px 0 0;text-shadow:0 2px 18px rgba(10,25,30,.8)}
+.lede{max-width:620px;margin:20px auto 0;font-size:.98rem;line-height:1.7;color:#cfd9d3;
+  text-shadow:0 1px 14px rgba(10,25,30,.9)}
+.lede strong{color:var(--paper)}
+
+/* ---- mode cards ---- */
+.modes{position:relative;z-index:2;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,460px));
+  gap:22px;justify-content:center;padding:26px 24px 22px}
+.mode{display:flex;flex-direction:column;text-align:left;text-decoration:none;border-radius:16px;
+  padding:26px 28px 24px;background:rgba(14,34,40,.66);border:1px solid rgba(246,240,226,.22);
+  backdrop-filter:blur(10px);transition:transform .18s ease, border-color .18s, background .18s}
+.mode:hover{transform:translateY(-5px);border-color:var(--gold);background:rgba(14,34,40,.82)}
+.mode .tag{font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;font-weight:700;margin-bottom:10px}
+.mode.story .tag{color:#e8907f}.mode.city .tag{color:#7fd0c6}
+.mode h2{font-family:var(--serif);font-size:1.75rem;font-weight:700;line-height:1.05;margin-bottom:10px}
+.mode p{font-size:.9rem;line-height:1.65;color:#c3cfc9;flex:1}
+.mode .go{margin-top:18px;align-self:flex-start;font-weight:700;font-size:.9rem;border-radius:999px;padding:11px 22px;transition:background .18s}
+.mode.story .go{background:var(--red);color:#fff}
+.mode.city .go{background:var(--teal);color:#fff}
+.mode:hover .go{filter:brightness(1.12)}
+.mode .meta{margin-top:12px;font-size:.72rem;color:#8ba39c}
+
+/* ---- footer strip ---- */
+.foot{position:relative;z-index:2;display:flex;gap:10px 26px;flex-wrap:wrap;justify-content:center;
+  padding:6px 20px 26px;font-size:.72rem;color:#8ba39c;text-align:center}
+.foot b{color:#b9c9c2;font-weight:600}
+
+@media (max-width:760px){
+  .hero-inner{padding-top:76px}
+  .modes{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion: reduce){ .hero video{display:none} }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <video autoplay muted loop playsinline preload="auto" aria-hidden="true">
+    <source src="assets/video/cityscape-loop.mp4" type="video/mp4">
+  </video>
+  <div class="scrim"></div>
+  <div class="grain"></div>
+
+  <div class="hero-inner">
+    <p class="kicker">A housing literacy game in two forms</p>
+    <h1>Lease <em>on</em> Life</h1>
+    <p class="subtitle">One college town. Every door has a price.</p>
+    <p class="lede">Housing shapes student life twice: once as the rent <strong>you</strong> pay, and once as the city <strong>everyone</strong> shares. Play it from both sides — walk the town as one person making hard choices, or run the whole map and discover why those choices were hard.</p>
+  </div>
+
+  <nav class="modes" aria-label="Game modes">
+    <a class="mode story" href="story.html">
+      <span class="tag">Story Mode · Play one life</span>
+      <h2>The Housing Odyssey</h2>
+      <p>An open-world walk through two chapters of one renter's life — sophomore year on campus, then the first post-graduation apartment hunt. Twelve encounters, three meters that can't all stay green, twelve insight cards, and a reflection journal you export at the end.</p>
+      <span class="go">Play Story Mode →</span>
+      <span class="meta">45–75 min · solo · autosaves in your browser</span>
+    </a>
+    <a class="mode city" href="city.html">
+      <span class="tag">City Mode · Run the whole town</span>
+      <h2>Maple Falls: The Ten-Year Plan</h2>
+      <p>A full city-builder on the same map. Zone housing, lay roads, plant parks, and balance the budget while university enrollment climbs year after year. Watch rent, cost-burden, vacancy, and town–gown tension respond to every block you place — then defend your plan in a final report.</p>
+      <span class="go">Play City Mode →</span>
+      <span class="meta">30–90 min · solo or pairs · three scenarios + sandbox</span>
+    </a>
+  </nav>
+
+  <footer class="foot">
+    <span><b>For the classroom</b> — no accounts, all data stays in the browser, journals & reports export locally</span>
+    <span><b>Assets</b> — Open World Campus Kit (253 models)</span>
+    <span><b>Made with AI assistance</b> (Anthropic Claude), directed & reviewed by a human educator</span>
+  </footer>
+</header>
+
+</body>
+</html>
